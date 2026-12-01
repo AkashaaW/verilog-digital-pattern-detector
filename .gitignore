@@ -1,0 +1,22 @@
+# Icarus Verilog compiled outputs
+*.out
+*.vvp
+
+# Waveform files
+*.vcd
+*.fst
+
+# Simulation logs
+*.log
+
+# Editor files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
