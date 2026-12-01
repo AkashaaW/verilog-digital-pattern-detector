@@ -1,69 +1,76 @@
 # Verilog Digital Pattern Detection System
 
-A synchronous digital system written in Verilog that generates pseudo-random binary data, serialises it, and detects the pattern `1010` using a Mealy finite state machine.
-
-> Digital Systems Design project, Computer Systems Engineering.
+A synchronous digital system implemented using Verilog HDL to generate pseudo-random binary data, convert it into a serial bitstream, and detect the binary sequence `1010` using a Mealy Finite State Machine (FSM).
 
 ---
 
 ## Overview
 
-The system produces a pseudo-random parallel word, converts it to a serial bitstream, and monitors that stream for the binary sequence `1010`. A Mealy FSM asserts its output `Y` when the pattern is detected.
+The system generates a pseudo-random parallel data word using a PRNG, transfers the data through a Parallel-In Serial-Out (PISO) shift register, and monitors the resulting serial bitstream for the predefined pattern `1010`.
 
-| Item | Description |
+A Mealy FSM processes the incoming serial data and asserts its output `Y` when the target pattern is detected.
+
+| Specification | Description |
 |---|---|
-| Target pattern | `1010` |
-| FSM type | Mealy, 4 states |
-| Design style | Synchronous, single clock domain after clock division |
-| Language | Verilog HDL |
+| Target Pattern | `1010` |
+| FSM Type | Mealy FSM |
+| Number of States | 4 |
+| Design Language | Verilog HDL |
+| Design Approach | Synchronous Digital Design |
 
 ---
 
 ## System Architecture
 
+The system consists of three main functional blocks supported by clock and control logic.
+
 ```mermaid
 flowchart LR
-    CLK([clk_in]) --> CD[Clock Divider & Control Logic]
-    CD -- clk / load --> PRNG
-    CD -- clk / load --> PISO
-    CD -- clk --> FSM
-    PRNG[PRNG<br/>Pseudo-Random Generator] -- parallel data --> PISO[PISO<br/>Shift Register]
-    PISO -- serial bit X --> FSM[Mealy FSM<br/>Pattern Detector]
-    FSM --> Y([Y: pattern detected])
-```
+    CLK([Input Clock]) --> CD[Clock Divider and Control Logic]
 
-<!-- TODO: align signal names in the diagram with the actual port names in the RTL. -->
+    PRNG[PRNG<br/>Pseudo-Random Number Generator]
+    PISO[PISO<br/>Shift Register]
+    FSM[Mealy FSM<br/>Pattern Detector]
+
+    PRNG -->|4-bit Parallel Data| PISO
+    PISO -->|Serial Data X| FSM
+    FSM -->|Detection Output Y| OUT([Pattern Detected])
+
+    CD -.->|Clock and Control| PRNG
+    CD -.->|Clock, LOAD and SHIFT| PISO
+    CD -.->|Clock| FSM
+```
 
 ---
 
 ## Functional Blocks
 
-| Block | Module | File | Function |
-|---|---|---|---|
-| PRNG | `TODO` | `TODO` | Generates pseudo-random binary data |
-| PISO Shift Register | `TODO` | `TODO` | Loads parallel PRNG data and shifts it out serially |
-| Mealy FSM Detector | `TODO` | `TODO` | Detects `1010` in the serial stream |
-| Clock Divider & Control | `TODO` | `TODO` | Generates the clock and control signals (e.g. load/shift) |
-| Top Level | `TODO` | `TODO` | Integrates all blocks |
-
-<!-- TODO: fill in real module names, file names, widths, and PRNG type (e.g. LFSR) from the source. -->
+| Block | Function |
+|---|---|
+| PRNG | Generates pseudo-random binary data. |
+| PISO Shift Register | Converts parallel data into a serial bitstream. |
+| Mealy FSM Detector | Detects the binary sequence `1010` in the incoming serial data. |
+| Clock Divider and Control Logic | Provides the required clock and control signals. |
+| Top-Level Module | Integrates the individual functional blocks. |
 
 ---
 
 ## FSM Design
 
+The pattern detector uses a four-state Mealy Finite State Machine with two state bits, `Q1` and `Q0`.
+
 ### State Encoding
 
-| State | Q1 Q0 |
-|---|---|
-| S0 | 00 |
-| S1 | 01 |
-| S2 | 10 |
-| S3 | 11 |
+| State | Q1 Q0 | Description |
+|---|---|---|
+| S0 | 00 | Initial state / No matching bits |
+| S1 | 01 | Detected `1` |
+| S2 | 10 | Detected `10` |
+| S3 | 11 | Detected `101` |
 
 ### State Transition Table
 
-| Present State | Q1 Q0 | X | Next State | Q1+ Q0+ | Y |
+| Present State | Q1 Q0 | Input (X) | Next State | Q1+ Q0+ | Output (Y) |
 |---|---|---|---|---|---|
 | S0 | 00 | 0 | S0 | 00 | 0 |
 | S0 | 00 | 1 | S1 | 01 | 0 |
@@ -74,27 +81,27 @@ flowchart LR
 | S3 | 11 | 0 | S0 | 00 | 1 |
 | S3 | 11 | 1 | S1 | 01 | 0 |
 
+The output `Y` becomes HIGH when the FSM is in state S3 and receives an input `0`, completing the sequence `1010`.
+
 ### State Diagram
 
-[View FSM state diagram](docs/fsm_state_diagram.png)
-
-<!-- TODO: add docs/fsm_state_diagram.png (placeholder, not yet added). -->
+![FSM State Diagram](docs/fsm_state_diagram.png)
 
 ---
 
 ## Circuit Schematics
 
-### PRNG
+### 1. Pseudo-Random Number Generator (PRNG)
 
-![PRNG schematic](docs/prng_schematic.png)
+The PRNG circuit generates the parallel binary data supplied to the PISO shift register.
 
-<!-- TODO: placeholder, diagram not yet added. -->
+![PRNG Schematic](docs/prng_schematic.png)
 
-### PISO Shift Register
+### 2. Parallel-In Serial-Out (PISO) Shift Register
 
-![PISO schematic](docs/piso_schematic.png)
+The PISO circuit loads the parallel data and shifts it out serially for pattern detection.
 
-<!-- TODO: placeholder, diagram not yet added. -->
+![PISO Schematic](docs/piso_schematic.png)
 
 ---
 
@@ -102,13 +109,12 @@ flowchart LR
 
 ```text
 .
-├── src/            # TODO: Verilog source files
-├── tb/             # TODO: Testbenches
-├── docs/           # Diagrams and documentation
+├── rtl/                # Verilog source files
+├── testbench/          # Simulation testbenches
+├── simulation/         # Simulation outputs and waveforms
+├── docs/               # Circuit diagrams and documentation
 └── README.md
 ```
-
-<!-- TODO: replace with the actual tree of the repository. -->
 
 ---
 
@@ -116,47 +122,37 @@ flowchart LR
 
 | Category | Tool |
 |---|---|
-| HDL | Verilog |
-| Simulation | `TODO` (e.g. Icarus Verilog, ModelSim, Vivado) |
-| Waveform Viewer | `TODO` (e.g. GTKWave) |
-| Schematics / Diagrams | `TODO` |
+| Hardware Description Language | Verilog HDL |
+| Simulation | Icarus Verilog |
+| Waveform Visualization | GTKWave |
+| Version Control | Git and GitHub |
+| Circuit Design | TODO: add the software used for schematics |
 
 ---
 
 ## Simulation and Verification
 
-<!-- TODO: describe the testbenches that actually exist and how to run them. -->
+Individual modules are tested using Verilog testbenches to verify their functionality before integration into the complete system.
+
+Simulation is performed using Icarus Verilog.
+
+Example compilation and simulation commands:
 
 ```bash
-# TODO: replace with the real simulation commands, e.g.
-# iverilog -o sim tb/<testbench>.v src/*.v
-# vvp sim
+iverilog -o simulation/testbench.out <source_files> <testbench_file>
+vvp simulation/testbench.out
 ```
 
-| Block | Testbench | Status |
-|---|---|---|
-| PRNG | `TODO` | `TODO` |
-| PISO | `TODO` | `TODO` |
-| FSM | `TODO` | `TODO` |
-| Top Level | `TODO` | `TODO` |
-
-Waveform screenshots: _placeholder, not yet added._
+Waveform files (`.vcd`) can be generated from testbenches and inspected using GTKWave.
 
 ---
 
 ## Project Status
 
-| Component | Status |
-|---|---|
-| PRNG | `TODO` |
-| PISO Shift Register | `TODO` |
-| Mealy FSM Detector | `TODO` |
-| Clock Divider & Control | `TODO` |
-| Top-Level Integration | `TODO` |
-| Hardware / FPGA Implementation | Planned / Not started `TODO: confirm` |
+This project is currently under development. Individual functional blocks are being implemented and verified before complete system integration.
 
 ---
 
 ## License
 
-`TODO`: specify a license (e.g. MIT) and add a `LICENSE` file.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
